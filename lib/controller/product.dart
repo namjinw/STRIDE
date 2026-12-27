@@ -1,0 +1,68 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:stride/controller/auth.dart';
+import 'package:stride/model/product.dart';
+import 'package:stride/util.dart';
+
+class ProductController {
+  static List<Product> products = [];
+
+  static Future<void> deleteProduct(int id) async {
+    final response = await http.delete(
+      Uri.parse('${baseUrl}/api/products/$id'),
+      headers: header2(AuthController.token),
+    );
+
+    print(response.statusCode);
+  }
+
+  static Future<void> updateProduct(
+    int id,
+    String name,
+    int price,
+    int stock,
+  ) async {
+    final response = await http.put(
+      Uri.parse('${baseUrl}/api/products/$id'),
+      body: jsonEncode({'name': name, 'price': price, 'stock': stock}),
+      headers: header2(AuthController.token),
+    );
+
+    print(response.statusCode);
+
+    if (response.statusCode == 200) {
+      final json = jsonDecode(response.body);
+    }
+  }
+
+  static Future<void> registerProduct(String name, int price, int stock) async {
+    final response = await http.post(
+      Uri.parse('${baseUrl}/api/products'),
+      body: jsonEncode({"name": name, "price": price, "stock": stock}),
+      headers: header2(AuthController.token),
+    );
+
+    print(response.statusCode);
+
+    if (response.statusCode == 200) {
+      final json = jsonDecode(response.body);
+    }
+  }
+
+  static Future<void> getProducts() async {
+    final response = await http.get(
+      Uri.parse('${baseUrl}/api/products'),
+      headers: header2(AuthController.token),
+    );
+
+    print(response.statusCode);
+
+    if (response.statusCode == 200) {
+      final json = jsonDecode(response.body) as List<dynamic>;
+      for (var i in json) {
+        products.add(Product.fromJson(i));
+      }
+    }
+  }
+}
