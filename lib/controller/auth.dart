@@ -8,7 +8,7 @@ class AuthController {
   static User? user;
   static String token = '';
   
-  static Future<void> login(String email, String password) async {
+  static Future<String?> login(String email, String password) async {
     final response = await http.post(
       Uri.parse('${baseUrl}/api/auth/login'),
       body: jsonEncode({
@@ -20,10 +20,13 @@ class AuthController {
 
     print(response.statusCode);
 
+    final json = jsonDecode(response.body);
     if (response.statusCode == 200) {
-      final json = jsonDecode(response.body);
       token = json['token'];
       user = User.fromJson(json['user']);
+      return null;
+    } else {
+      return json['message'] ?? '';
     }
   }
 }
