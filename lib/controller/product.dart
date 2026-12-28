@@ -36,7 +36,7 @@ class ProductController {
     }
   }
 
-  static Future<void> registerProduct(String name, int price, int stock) async {
+  static Future<String?> registerProduct(String name, int price, int stock) async {
     final response = await http.post(
       Uri.parse('${baseUrl}/api/products'),
       body: jsonEncode({"name": name, "price": price, "stock": stock}),
@@ -45,8 +45,11 @@ class ProductController {
 
     print(response.statusCode);
 
-    if (response.statusCode == 200) {
-      final json = jsonDecode(response.body);
+    final json = jsonDecode(response.body);
+    if (response.statusCode == 201) {
+      return null;
+    } else {
+      return json['message'];
     }
   }
 
@@ -59,10 +62,10 @@ class ProductController {
     print(response.statusCode);
 
     if (response.statusCode == 200) {
-      final json = jsonDecode(response.body) as List<dynamic>;
-      for (var i in json) {
-        products.add(Product.fromJson(i));
-      }
+      final json = jsonDecode(response.body)['items'] as List<dynamic>;
+      products = (json)
+          .map((e) => Product.fromJson(e))
+          .toList();
     }
   }
 }

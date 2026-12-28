@@ -1,7 +1,9 @@
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stride/controller/auth.dart';
+import 'package:stride/controller/product.dart';
 import 'package:stride/screen/home.dart';
+import 'package:stride/screen/widget/snack.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -33,16 +35,16 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             crossAxisAlignment: .start,
             children: [
-              SizedBox(height: 120),
+              SizedBox(height: 130),
               title(),
-              SizedBox(height: 30),
+              SizedBox(height: 40),
               form(),
-              SizedBox(height: 30),
+              SizedBox(height: 25),
               button(),
             ],
           ),
         ),
-        if (message.isNotEmpty) snacker(),
+        if (message.isNotEmpty) Snack(message: message, left: 20, right: 20, bottom: 220),
       ],
     ),
   );
@@ -50,25 +52,6 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget form() => Column(
     spacing: 15,
     children: [input(email, '이메일', false), input(pass, '비밀번호', true)],
-  );
-
-  Widget snacker() => Positioned(
-    left: 20,
-    right: 20,
-    bottom: 220,
-    child: Center(
-      child: Container(
-        padding: .symmetric(horizontal: 20, vertical: 12),
-        decoration: BoxDecoration(
-          color: Colors.black,
-          borderRadius: .circular(8),
-        ),
-        child: Text(
-          message,
-          style: TextStyle(color: Colors.white, fontSize: 15),
-        ),
-      ),
-    ),
   );
 
   Widget button() => GestureDetector(
@@ -80,19 +63,23 @@ class _LoginScreenState extends State<LoginScreen> {
         final response = await AuthController.login(email.text, pass.text);
 
         if (response != null && response.isNotEmpty) {
-          message = response;
+          setState(() => message = response);
           return;
         }
 
-        if (AuthController.user != null && AuthController.token.isNotEmpty)
+        if (AuthController.user != null && AuthController.token.isNotEmpty) {
+          await ProductController.getProducts();
+
           Navigator.pushAndRemoveUntil(
             context,
             PageRouteBuilder(
               pageBuilder: (context, animation, secondaryAnimation) =>
                   FadeTransition(opacity: animation, child: HomeScreen()),
             ),
-            (route) => false,
+                (route) => false,
           );
+        }
+
       }
       setState(() {});
     },
@@ -146,8 +133,8 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget title() => Column(
     crossAxisAlignment: .start,
     children: [
-      Image.asset('assets/logo_horizontal.png', width: 300),
-      Text('움직이는 모든 순간', style: TextStyle(color: Colors.grey, fontSize: 16)),
+      Transform.translate(offset: Offset(-12, 0), child: Image.asset('assets/logo_horizontal.png', width: 250)),
+      Text('움직이는 모든 순간', style: TextStyle(color: Colors.grey, fontSize: 20)),
     ],
   );
 }
