@@ -8,16 +8,23 @@ import 'package:stride/util.dart';
 class ProductController {
   static List<Product> products = [];
 
-  static Future<void> deleteProduct(int id) async {
+  static Future<String?> deleteProduct(int id) async {
     final response = await http.delete(
       Uri.parse('${baseUrl}/api/products/$id'),
       headers: header2(AuthController.token),
     );
 
     print(response.statusCode);
+
+    if (response.statusCode == 204) {
+      return null;
+    } else {
+      final json = jsonDecode(response.body);
+      return json['message'];
+    }
   }
 
-  static Future<void> updateProduct(
+  static Future<String?> updateProduct(
     int id,
     String name,
     int price,
@@ -31,8 +38,11 @@ class ProductController {
 
     print(response.statusCode);
 
+    final json = jsonDecode(response.body);
     if (response.statusCode == 200) {
-      final json = jsonDecode(response.body);
+      return null;
+    } else {
+      return json['message'];
     }
   }
 

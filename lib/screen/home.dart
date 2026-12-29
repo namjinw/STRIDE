@@ -3,7 +3,9 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stride/controller/product.dart';
 import 'package:stride/model/product.dart';
+import 'package:stride/screen/edit.dart';
 import 'package:stride/screen/register.dart';
+import 'package:stride/screen/widget/snack.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -14,6 +16,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int count = 0;
+  String message = '';
 
   List<Product> get products => ProductController.products;
 
@@ -44,61 +47,91 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget content() => SafeArea(
-    child: Column(
-      crossAxisAlignment: .start,
+    child: Stack(
       children: [
-        SizedBox(height: 12),
-        Padding(
-          padding: .symmetric(horizontal: 20),
-          child: Text(
-            '총 $count개',
-            style: TextStyle(color: Colors.black.withAlpha(100), fontSize: 15),
-          ),
+        Column(
+          crossAxisAlignment: .start,
+          children: [
+            SizedBox(height: 12),
+            Padding(
+              padding: .symmetric(horizontal: 20),
+              child: Text(
+                '총 $count개',
+                style: TextStyle(color: Colors.black.withAlpha(100), fontSize: 15),
+              ),
+            ),
+            SizedBox(height: 5),
+            Expanded(
+              child: ListView.builder(
+                itemBuilder: (context, index) => item(products[index]),
+                itemCount: products.length,
+                itemExtent: 90,
+              ),
+            ),
+          ],
         ),
-        SizedBox(height: 5),
-        Expanded(
-          child: ListView.builder(
-            itemBuilder: (context, index) => item(products[index]),
-            itemCount: products.length,
-            itemExtent: 90,
-          ),
-        ),
+        if (message.isNotEmpty) Snack(message: message, left: 20, right: 20, bottom: 150)
       ],
     ),
   );
 
-  Widget item(Product p) => Container(
-    padding: .symmetric(horizontal: 12, vertical: 12),
-    decoration: BoxDecoration(
-      border: .fromLTRB(
-        bottom: BorderSide(color: Colors.black.withAlpha(20), width: 1),
-      ),
-    ),
-    child: Row(
-      spacing: 12,
-      children: [
-        ClipRRect(
-          borderRadius: .circular(18),
-          child: Image.network(p.image, width: 80),
-        ),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: .start,
-            mainAxisAlignment: .center,
-            children: [
-              Text(p.name, style: TextStyle(fontSize: 17, fontWeight: .bold)),
-              Text(
-                '${NumberFormat('₩###,###').format(p.price)}',
-                style: TextStyle(fontSize: 16),
-              ),
-            ],
+  Widget item(Product p) => GestureDetector(
+    onTap: () async {
+      final result = await Navigator.push(
+        context,
+        CupertinoPageRoute(
+          builder: (context) => EditScreen(
+            id: p.id,
+            name: p.name,
+            price: p.price.toString(),
+            stock: p.stock.toString(),
           ),
         ),
-        Text(
-          '재고 ${p.stock}개',
-          style: TextStyle(fontSize: 15, color: Colors.grey),
+      );
+
+      if (result != null) {
+        await ProductController.getProducts();
+        count = products.length;
+        message = result;
+        setState(() {});
+        await Future.delayed(Duration(seconds: 2));
+        message = '';
+        setState(() {});
+      }
+    },
+    child: Container(
+      padding: .symmetric(horizontal: 12, vertical: 12),
+      decoration: BoxDecoration(
+        border: .fromLTRB(
+          bottom: BorderSide(color: Colors.black.withAlpha(20), width: 1),
         ),
-      ],
+      ),
+      child: Row(
+        spacing: 12,
+        children: [
+          ClipRRect(
+            borderRadius: .circular(18),
+            child: Image.network(p.image, width: 80),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: .start,
+              mainAxisAlignment: .center,
+              children: [
+                Text(p.name, style: TextStyle(fontSize: 17, fontWeight: .bold)),
+                Text(
+                  '${NumberFormat('₩###,###').format(p.price)}',
+                  style: TextStyle(fontSize: 16),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            '재고 ${p.stock}개',
+            style: TextStyle(fontSize: 15, color: Colors.grey),
+          ),
+        ],
+      ),
     ),
   );
 
