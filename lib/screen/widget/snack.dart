@@ -25,16 +25,19 @@ class _SnackState extends State<Snack> {
       left: widget.left,
       right: widget.right,
       bottom: widget.bottom,
-      child: Container(
-        padding: .symmetric(horizontal: 20, vertical: 12),
-        decoration: BoxDecoration(
-          color: Colors.black,
-          borderRadius: .circular(8),
-        ),
-        alignment: .center,
-        child: Text(
-          widget.message,
-          style: TextStyle(color: Colors.white, fontSize: 17),
+      child: IgnorePointer(
+        ignoring: true,
+        child: Container(
+          padding: .symmetric(horizontal: 20, vertical: 12),
+          decoration: BoxDecoration(
+            color: Colors.black,
+            borderRadius: .circular(8),
+          ),
+          alignment: .center,
+          child: Text(
+            widget.message,
+            style: TextStyle(color: Colors.white, fontSize: 17),
+          ),
         ),
       ),
     );

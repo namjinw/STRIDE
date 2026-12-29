@@ -38,15 +38,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
               Column(
                 spacing: 12,
                 children: [
-                  input(name, '상품명'),
+                  input(name, '상품명', 'name'),
                   input(
                     price,
                     '가격',
+                    'price',
                     format: [FilteringTextInputFormatter.digitsOnly],
                   ),
                   input(
                     stock,
                     '재고',
+                    'stock',
                     format: [FilteringTextInputFormatter.digitsOnly],
                   ),
                 ],
@@ -62,11 +64,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
   );
 
   Widget button() => GestureDetector(
+    key: ValueKey('register-button'),
     onTap: () async {
       message = '';
       String n = name.text.trim();
-      int p = int.parse(price.text);
-      int s = int.parse(stock.text);
+      int p = int.tryParse(price.text) ?? 0;
+      int s = int.tryParse(stock.text) ?? 0;
 
       if (n.isEmpty) {
         message = '상품명을 입력해 주세요.';
@@ -84,7 +87,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         );
 
         if (response == null) {
-          Navigator.pop(context);
+          Navigator.pop(context, '상품을 등록했습니다.');
         } else {
           message = response;
         }
@@ -105,7 +108,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
     ),
   );
 
-  Widget input(controller, label, {format = null}) => TextFormField(
+  Widget input(controller, label, String key, {format = null}) => TextFormField(
+    key: ValueKey(key),
     controller: controller,
     inputFormatters: format,
     decoration: InputDecoration(

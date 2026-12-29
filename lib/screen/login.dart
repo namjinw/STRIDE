@@ -51,10 +51,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget form() => Column(
     spacing: 15,
-    children: [input(email, '이메일', false), input(pass, '비밀번호', true)],
+    children: [input(email, '이메일', false, 'email'), input(pass, '비밀번호', true, 'password')],
   );
 
   Widget button() => GestureDetector(
+    key: ValueKey('login'),
     onTap: () async {
       message = '';
       if (email.text.isEmpty || pass.text.isEmpty) {
@@ -94,7 +95,8 @@ class _LoginScreenState extends State<LoginScreen> {
     ),
   );
 
-  Widget input(controller, label, isVisibled) => TextFormField(
+  Widget input(controller, label, isVisibled, String key) => TextFormField(
+    key: ValueKey(key),
     controller: controller,
     style: TextStyle(fontSize: 16),
     obscureText: isVisibled ? visible : false,

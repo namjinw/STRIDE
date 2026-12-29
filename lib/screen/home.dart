@@ -33,11 +33,23 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: Colors.white,
       body: content(),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => Navigator.pushAndRemoveUntil(
-          context,
-          CupertinoPageRoute(builder: (context) => RegisterScreen()),
-          (route) => true,
-        ),
+        key: ValueKey('register'),
+        onPressed: () async {
+          final result = await Navigator.push(
+            context,
+            CupertinoPageRoute(builder: (context) => RegisterScreen(),),
+          );
+
+          if (result != null) {
+            await ProductController.getProducts();
+            count = products.length;
+            message = result;
+            setState(() {});
+            await Future.delayed(Duration(seconds: 2));
+            message = '';
+            setState(() {});
+          }
+        },
         shape: RoundedRectangleBorder(borderRadius: .circular(60)),
         elevation: 0,
         backgroundColor: Colors.black,
@@ -63,6 +75,7 @@ class _HomeScreenState extends State<HomeScreen> {
             SizedBox(height: 5),
             Expanded(
               child: ListView.builder(
+                key: ValueKey('list-scroll'),
                 itemBuilder: (context, index) => item(products[index]),
                 itemCount: products.length,
                 itemExtent: 90,

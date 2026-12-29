@@ -51,6 +51,7 @@ class _EditScreenState extends State<EditScreen> {
         content: Text('상품을 삭제할까요?', style: TextStyle(fontSize: 17)),
         actions: [
           GestureDetector(
+            key: ValueKey('취소'),
             onTap: () => Navigator.pop(context),
             child: Text(
               '취소',
@@ -72,6 +73,7 @@ class _EditScreenState extends State<EditScreen> {
             },
             child: Text(
               '삭제',
+              key: ValueKey('삭제'),
               style: TextStyle(
                 color: Colors.red,
                 fontSize: 16,
@@ -140,15 +142,17 @@ class _EditScreenState extends State<EditScreen> {
               Column(
                 spacing: 12,
                 children: [
-                  input(name, '상품명'),
+                  input(name, '상품명', 'edit-name'),
                   input(
                     price,
                     '가격',
+                    'edit-price',
                     format: [FilteringTextInputFormatter.digitsOnly],
                   ),
                   input(
                     stock,
                     '재고',
+                    'edit-stock',
                     format: [FilteringTextInputFormatter.digitsOnly],
                   ),
                 ],
@@ -156,8 +160,8 @@ class _EditScreenState extends State<EditScreen> {
               Column(
                 spacing: 12,
                 children: [
-                  button(delete, '삭제', false),
-                  button(update, '등록', true),
+                  button(delete, '삭제', 'remove', false),
+                  button(update, '등록', 'edit', true),
                 ],
               ),
             ],
@@ -169,7 +173,8 @@ class _EditScreenState extends State<EditScreen> {
     ),
   );
 
-  Widget button(ontap, text, isUpdate) => GestureDetector(
+  Widget button(ontap, text, String key, isUpdate) => GestureDetector(
+    key: ValueKey(key),
     onTap: ontap,
     child: Container(
       height: 55,
@@ -193,7 +198,8 @@ class _EditScreenState extends State<EditScreen> {
     ),
   );
 
-  Widget input(controller, label, {format = null}) => TextFormField(
+  Widget input(controller, label, String key, {format = null}) => TextFormField(
+    key: ValueKey(key),
     controller: controller,
     inputFormatters: format,
     decoration: InputDecoration(
